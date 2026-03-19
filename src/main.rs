@@ -30,6 +30,7 @@ cfg_if! {
             use leptos::prelude::*;
             use leptos_axum::{LeptosRoutes, generate_route_list};
             use starter::app::*;
+            use starter::state::AppState;
             use tracing_subscriber::{layer::SubscriberExt, util::SubscriberInitExt, Registry};
             use tracing_subscriber::EnvFilter;
             use tower_http::trace::TraceLayer;
@@ -39,10 +40,17 @@ cfg_if! {
             Registry::default()
                  .with(ForestLayer::default().with_filter(
                     EnvFilter::try_from_default_env()
-                        .or_else(|_| EnvFilter::try_new("holidays=info,tower_http=info"))
+                        .or_else(|_| EnvFilter::try_new("starter=info,tower_http=info"))
                         .unwrap(),
                  ))
                  .init();
+
+            dotenvy::dotenv().ok();
+
+            let database_url = std::env::var("DATABASE_URL")
+                .expect("DATABASE_URL must be set");
+
+            let pool = starter::db::create_pool(&database_url).await;
 
             let conf = get_configuration(None).unwrap();
             let addr = conf.leptos_options.site_addr;
@@ -51,13 +59,19 @@ cfg_if! {
             // Generate the list of routes in your Leptos App
             let routes = generate_route_list(App);
 
+            let app_state = AppState {
+                pool: pool.clone(),
+                leptos_options: leptos_options.clone(),
+            };
+
             let app = Router::new()
-                .leptos_routes(&leptos_options, routes, {
+                .nest("/api", starter::api::api_router(app_state.clone()))
+                .leptos_routes(&app_state, routes, {
                     let leptos_options = leptos_options.clone();
-                    move || starter::app::shell(leptos_options.clone())
+                    move || shell(leptos_options.clone())
                 })
-                .fallback(leptos_axum::file_and_error_handler(shell))
-                .with_state(leptos_options)
+                .fallback(leptos_axum::file_and_error_handler::<AppState, _>(shell))
+                .with_state(app_state)
                 .layer(TraceLayer::new_for_http());
 
             // run our app with hyper

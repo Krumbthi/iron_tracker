@@ -1,0 +1,13 @@
+pub mod home;
+pub mod login;
+pub mod register;
+pub mod exercises;
+pub mod exercise_detail;
+pub mod templates;
+pub mod template_editor;
+pub mod start_workout;
+pub mod active_workout;
+pub mod history;
+pub mod session_detail;
+pub mod progress;
+pub mod profile;

@@ -30,9 +30,12 @@ use leptos_meta::provide_meta_context;
 use leptos_router::components::Outlet;
 use leptos_router::components::ParentRoute;
 use leptos_router::{
-    StaticSegment,
+    ParamSegment, StaticSegment,
     components::{Route, Router, Routes},
 };
+
+use crate::error_template::ErrorTemplate;
+use crate::pages::*;
 
 const NAME: &str = "Leptodon";
 
@@ -62,7 +65,10 @@ pub fn RouteShell() -> impl IntoView {
             <SideNavbar>
                 <NavbarEntries slot:entries>
                     <li><SideBarLink href="/" icon=icon::HomeIcon()>Home</SideBarLink></li>
-                    <li><SideBarLink href="test" icon=icon::InfoIcon()>Info</SideBarLink></li>
+                    <li><SideBarLink href="exercises" icon=icon::InfoIcon()>Exercises</SideBarLink></li>
+                    <li><SideBarLink href="templates" icon=icon::InfoIcon()>Templates</SideBarLink></li>
+                    <li><SideBarLink href="workouts" icon=icon::InfoIcon()>Workouts</SideBarLink></li>
+                    <li><SideBarLink href="profile" icon=icon::InfoIcon()>Profile</SideBarLink></li>
                 </NavbarEntries>
                 <NavbarEndChildren slot:end>
                     <ThemeSelector />
@@ -86,8 +92,20 @@ pub fn App() -> impl IntoView {
         <Router>
             <Routes fallback=|| "Page not found.">
                 <ParentRoute path=StaticSegment("/") view=RouteShell>
-                    <Route path=StaticSegment("/") view=Home/>
-                    <Route path=StaticSegment("/test") view=Test/>
+                    <Route path=StaticSegment("/") view=home::HomePage/>
+                    <Route path=StaticSegment("/login") view=login::LoginPage/>
+                    <Route path=StaticSegment("/register") view=register::RegisterPage/>
+                    <Route path=StaticSegment("/exercises") view=exercises::ExercisesPage/>
+                    <Route path=(StaticSegment("/exercises"), ParamSegment("id")) view=exercise_detail::ExerciseDetailPage/>
+                    <Route path=StaticSegment("/templates") view=templates::TemplatesPage/>
+                    <Route path=StaticSegment("/templates/new") view=template_editor::TemplateEditorPage/>
+                    <Route path=(StaticSegment("/templates"), ParamSegment("id"), StaticSegment("edit")) view=template_editor::TemplateEditorPage/>
+                    <Route path=StaticSegment("/workout/start") view=start_workout::StartWorkoutPage/>
+                    <Route path=(StaticSegment("/workout/active"), ParamSegment("id")) view=active_workout::ActiveWorkoutPage/>
+                    <Route path=StaticSegment("/history") view=history::HistoryPage/>
+                    <Route path=(StaticSegment("/history"), ParamSegment("id")) view=session_detail::SessionDetailPage/>
+                    <Route path=StaticSegment("/progress") view=progress::ProgressPage/>
+                    <Route path=StaticSegment("/profile") view=profile::ProfilePage/>
                 </ParentRoute>
             </Routes>
         </Router>

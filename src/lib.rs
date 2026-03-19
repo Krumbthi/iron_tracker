@@ -18,6 +18,20 @@
 // If not, see <http://www.apache.org/licenses/>
 
 pub mod app;
+pub mod error_template;
+pub mod models;
+pub mod pages;
+pub mod components;
+
+#[cfg(feature = "ssr")]
+pub mod db;
+#[cfg(feature = "ssr")]
+pub mod state;
+#[cfg(feature = "ssr")]
+pub mod auth;
+#[cfg(feature = "ssr")]
+pub mod api;
+pub mod server_fns;
 
 #[cfg(feature = "hydrate")]
 #[wasm_bindgen::prelude::wasm_bindgen]
